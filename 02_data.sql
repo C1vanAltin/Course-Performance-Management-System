@@ -108,26 +108,26 @@ INSERT INTO PERSON (full_name, email) VALUES
 ('Nazlı Yurt', 'nazli.yurt@stu.yasar.edu.tr'),
 ('Kerem Tunç', 'kerem.tunc@stu.yasar.edu.tr'),
 -- Instructors (person_id 31..50)
-('Dr. Ahmet Karahan', 'ahmet.karahan@yasar.edu.tr'),
-('Prof. Dr. Ayşe Güler', 'ayse.guler@yasar.edu.tr'),
-('Dr. Murat Tekin', 'murat.tekin@yasar.edu.tr'),
-('Doç. Dr. Sibel Acar', 'sibel.acar@yasar.edu.tr'),
-('Dr. Cemal Balcı', 'cemal.balci@yasar.edu.tr'),
-('Prof. Dr. Hakan Eren', 'hakan.eren@yasar.edu.tr'),
-('Dr. Deniz Soylu', 'deniz.soylu@yasar.edu.tr'),
-('Doç. Dr. Leyla Tan', 'leyla.tan@yasar.edu.tr'),
-('Dr. Barış Uçar', 'baris.ucar@yasar.edu.tr'),
-('Dr. Esra Vural', 'esra.vural@yasar.edu.tr'),
-('Prof. Dr. Tarık Öz', 'tarik.oz@yasar.edu.tr'),
-('Dr. Pelin Sarı', 'pelin.sari@yasar.edu.tr'),
-('Doç. Dr. Koray Dal', 'koray.dal@yasar.edu.tr'),
-('Dr. Gizem Kan', 'gizem.kan@yasar.edu.tr'),
-('Dr. Oğuzhan Tay', 'oguzhan.tay@yasar.edu.tr'),
-('Prof. Dr. Hale Var', 'hale.var@yasar.edu.tr'),
-('Dr. Volkan İşık', 'volkan.isik@yasar.edu.tr'),
-('Doç. Dr. Nihan Ergün', 'nihan.ergun@yasar.edu.tr'),
-('Dr. Serkan Boz', 'serkan.boz@yasar.edu.tr'),
-('Dr. Aslıhan Mutlu', 'aslihan.mutlu@yasar.edu.tr');
+('Ahmet Karahan', 'ahmet.karahan@yasar.edu.tr'),
+('Ayşe Güler', 'ayse.guler@yasar.edu.tr'),
+('Murat Tekin', 'murat.tekin@yasar.edu.tr'),
+('Sibel Acar', 'sibel.acar@yasar.edu.tr'),
+('Cemal Balcı', 'cemal.balci@yasar.edu.tr'),
+('Hakan Eren', 'hakan.eren@yasar.edu.tr'),
+('Deniz Soylu', 'deniz.soylu@yasar.edu.tr'),
+('Leyla Tan', 'leyla.tan@yasar.edu.tr'),
+('Barış Uçar', 'baris.ucar@yasar.edu.tr'),
+('Esra Vural', 'esra.vural@yasar.edu.tr'),
+('Tarık Öz', 'tarik.oz@yasar.edu.tr'),
+('Pelin Sarı', 'pelin.sari@yasar.edu.tr'),
+('Koray Dal', 'koray.dal@yasar.edu.tr'),
+('Gizem Kan', 'gizem.kan@yasar.edu.tr'),
+('Oğuzhan Tay', 'oguzhan.tay@yasar.edu.tr'),
+('Hale Var', 'hale.var@yasar.edu.tr'),
+('Volkan İşık', 'volkan.isik@yasar.edu.tr'),
+('Nihan Ergün', 'nihan.ergun@yasar.edu.tr'),
+('Serkan Boz', 'serkan.boz@yasar.edu.tr'),
+('Aslıhan Mutlu', 'aslihan.mutlu@yasar.edu.tr');
 
 -- 5. STUDENT (30 rows: person_id 1..30)
 
@@ -268,11 +268,29 @@ INSERT INTO GRADE_CUTOFF (course_code, term_id, section_no, grade_letter, min_sc
 ('MATH 2255', 19, 1, 'PASS', 50.00, 100.00),
 ('MATH 2255', 19, 1, 'FAIL', 0.00, 49.99);
 
--- 10. ENROLLS (30 rows; students 1..30 enrolled in SE 2230 sec 1)
+-- 10. ENROLLS (80 rows; students 1..30 in SE 2230 sec 1 + 50 rows in 5 other sections)
 
 INSERT INTO ENROLLS (student_person_id, course_code, term_id, section_no)
 SELECT person_id, 'SE 2230', 19, 1
-FROM STUDENT;
+FROM STUDENT
+UNION ALL
+SELECT person_id,
+       CASE
+           WHEN person_id <= 10 THEN 'COMP 3315'
+           WHEN person_id <= 20 THEN 'COMP 3327'
+           ELSE 'COMP 3330'
+       END,
+       19, 1
+FROM STUDENT
+UNION ALL
+SELECT person_id,
+       CASE
+           WHEN person_id <= 10 THEN 'MATH 2255'
+           ELSE 'EEE 2110'
+       END,
+       19, 1
+FROM STUDENT
+WHERE person_id <= 20;
 
 -- 11. TEACHES (20 rows; instructors 31..50 assigned to the 20 sections)
 
@@ -298,8 +316,8 @@ INSERT INTO TEACHES (instructor_person_id, course_code, term_id, section_no) VAL
 (49, 'LAW 1101', 19, 1),
 (50, 'VET 1101', 19, 1);
 
--- 12. TAKES (250 rows via Recursive CTE; 30 students x 5 assessments
---     of SE 2230 sec 1 = 150 rows + 100 rows across assessments 6..25)
+-- 12. TAKES (250 rows via Recursive CTE; every enrolled student x every assessment
+--     of the section: 30 x 5 in SE 2230 sec 1 = 150 rows + 50 x 2 = 100 rows)
 
 INSERT INTO TAKES (student_person_id, assessment_id, raw_score, graded_at)
 WITH RECURSIVE seq AS (
@@ -309,22 +327,19 @@ WITH RECURSIVE seq AS (
 ),
 generated_pairs AS (
     SELECT
-        CASE
-            WHEN n <= 150 THEN ((n - 1) % 30) + 1
-            ELSE (((n - 151) % 20) + 1)
-        END AS student_person_id,
-        CASE
-            WHEN n <= 150 THEN FLOOR((n - 1) / 30) + 1
-            ELSE FLOOR((n - 151) / 5) + 6
-        END AS assessment_id,
-        ROUND(45 + ((n * 17) % 56) + ((n * 7) % 100) / 100, 2) AS raw_score,
-        TIMESTAMPADD(HOUR, -n, '2026-12-01 12:00:00') AS graded_at
-    FROM seq
+        e.student_person_id,
+        a.assessment_id,
+        a.max_score,
+        ROW_NUMBER() OVER (ORDER BY a.assessment_id, e.student_person_id) AS n
+    FROM ENROLLS e
+    JOIN ASSESSMENT a ON a.course_code = e.course_code
+                     AND a.term_id = e.term_id
+                     AND a.section_no = e.section_no
 )
 SELECT
     gp.student_person_id,
     gp.assessment_id,
-    LEAST(gp.raw_score, a.max_score) AS raw_score,
-    gp.graded_at
-FROM generated_pairs gp
-JOIN ASSESSMENT a ON a.assessment_id = gp.assessment_id;
+    LEAST(ROUND(45 + ((s.n * 17) % 56) + ((s.n * 7) % 100) / 100, 2), gp.max_score) AS raw_score,
+    TIMESTAMPADD(HOUR, -s.n, '2026-12-01 12:00:00') AS graded_at
+FROM seq s
+JOIN generated_pairs gp ON gp.n = s.n;

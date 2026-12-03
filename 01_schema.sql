@@ -3,8 +3,8 @@ CREATE DATABASE course_performance_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unic
 USE course_performance_db;
 
 CREATE TABLE DEPARTMENT (
-    dept_id INT AUTO_INCREMENT UNIQUE, 
-    dept_name VARCHAR(100) NOT NULL,
+    dept_id INT AUTO_INCREMENT,
+    dept_name VARCHAR(100) NOT NULL UNIQUE,
     PRIMARY KEY (dept_id)
 );
 
@@ -90,7 +90,7 @@ CREATE TABLE GRADE_CUTOFF (
     grade_letter VARCHAR(5) NOT NULL ,
     min_score DECIMAL(5, 2) NOT NULL,
     max_score DECIMAL(5, 2) NOT NULL,
-    UNIQUE(course_code,term_id,section_id,grade_letter,),
+    UNIQUE (course_code, term_id, section_no, grade_letter),
     CONSTRAINT fk_cutoff_section FOREIGN KEY (course_code, term_id, section_no) 
         REFERENCES SECTION(course_code, term_id, section_no) ON UPDATE CASCADE ON DELETE CASCADE,
     CONSTRAINT chk_cutoff_range CHECK (min_score >= 0 AND max_score <= 100 AND min_score <= max_score)
