@@ -84,12 +84,13 @@ CREATE TABLE ASSESSMENT (
 
 CREATE TABLE GRADE_CUTOFF (
     cutoff_id INT AUTO_INCREMENT PRIMARY key,
-    course_code VARCHAR(15) NOT NULL UNIQUE,
-    term_id INT NOT NULL UNIQUE,
-    section_no INT UNSIGNED NOT NULL UNIQUE,
-    grade_letter VARCHAR(5) NOT NULL UNIQUE,
+    course_code VARCHAR(15) NOT NULL ,
+    term_id INT NOT NULL ,
+    section_no INT UNSIGNED NOT NULL ,
+    grade_letter VARCHAR(5) NOT NULL ,
     min_score DECIMAL(5, 2) NOT NULL,
     max_score DECIMAL(5, 2) NOT NULL,
+    UNIQUE(course_code,term_id,section_id,grade_letter,),
     CONSTRAINT fk_cutoff_section FOREIGN KEY (course_code, term_id, section_no) 
         REFERENCES SECTION(course_code, term_id, section_no) ON UPDATE CASCADE ON DELETE CASCADE,
     CONSTRAINT chk_cutoff_range CHECK (min_score >= 0 AND max_score <= 100 AND min_score <= max_score)
