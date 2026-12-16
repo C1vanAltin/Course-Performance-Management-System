@@ -1,0 +1,28 @@
+
+Phase 3 Relational Algebra
+Query1:
+Term19Teaches ← σ term_id=19 (TEACHES)
+InstrInfo     ← Term19Teaches ⋈ instructor_person_id = INSTRUCTOR.person_id INSTRUCTOR
+⋈ INSTRUCTOR.person_id = PERSON.person_id PERSON
+CourseSecInfo ← InstrInfo ⋈ course_code COURSE
+⋈ (course_code, term_id, section_no) SECTION
+Resault← π course_code, course_name, section_no, classroom, title,
+full_name→instructor_name, staff_no (CourseSecInfo)
+Query10:
+ActiveSections← σ term_id=19 (SECTION)
+SectionsWithoutCutoffs← π course_code, term_id, section_no (ActiveSections)
+−π course_code, term_id, section_no (GRADE_CUTOFF)
+Result← π course_code, course_name, section_no, classroom
+((SectionsWithoutCutoffs ⋈ ActiveSections) ⋈ course_code COURSE)
+Query13:
+SecAssess ← σ course_code='SE 2230' ∧ term_id=19 ∧ section_no=1 (ASSESSMENT)
+AssessScores ← SecAssess ⋈ ASSESSMENT.assessment_id = TAKES.assessment_id TAKES
+Stats ← (assessment_id, title, weight_percent) γ
+COUNT(raw_score)→graded_students,
+MIN(raw_score)→min_raw,
+AVG(raw_score)→avg_raw,
+MAX(raw_score)→max_raw,
+STDDEV(raw_score)→std_dev
+(AssessScores)
+Sonuç ← π title, weight_percent, graded_students, min_raw,
+ROUND(avg_raw,2), max_raw, ROUND(std_dev,2) (Stats)
